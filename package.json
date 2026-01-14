@@ -1,0 +1,409 @@
+{
+  "name": "copilot-autonomy",
+  "displayName": "Copilot Autonomy",
+  "description": "Autonomous coding assistant with Claude-like agentic capabilities for GitHub Copilot users",
+  "version": "1.0.0",
+  "publisher": "copilot-autonomy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/copilot-autonomy/vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "copilot",
+    "ai",
+    "autonomous",
+    "agent",
+    "claude"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "copilot-autonomy.autonomy",
+        "name": "autonomy",
+        "fullName": "Copilot Autonomy",
+        "description": "Autonomous coding agent for complex multi-step tasks",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "plan",
+            "description": "Create a detailed plan for a coding task"
+          },
+          {
+            "name": "fix",
+            "description": "Find and fix bugs in the codebase"
+          },
+          {
+            "name": "test",
+            "description": "Write and run tests for the code"
+          },
+          {
+            "name": "refactor",
+            "description": "Refactor code for better quality"
+          },
+          {
+            "name": "explain",
+            "description": "Explain how code works"
+          }
+        ],
+        "disambiguation": [
+          {
+            "category": "autonomous-coding",
+            "description": "User wants autonomous multi-step coding assistance that can read files, make edits, run commands, and iterate until the task is complete.",
+            "examples": [
+              "Fix the bug in the login function and run the tests",
+              "Refactor this module and make sure all tests pass",
+              "Create a new API endpoint with proper error handling and tests",
+              "Find all TODOs in the codebase and fix them",
+              "Analyze the codebase and suggest improvements"
+            ]
+          }
+        ]
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "autonomy_readFile",
+        "displayName": "Read File",
+        "description": "Read the contents of a file in the workspace",
+        "tags": [
+          "autonomy",
+          "file-system"
+        ],
+        "modelDescription": "Read the full or partial contents of a file. Use this to understand code before making changes.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The relative path to the file from the workspace root"
+            },
+            "startLine": {
+              "type": "number",
+              "description": "Optional start line (1-indexed)"
+            },
+            "endLine": {
+              "type": "number",
+              "description": "Optional end line (1-indexed)"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_editFile",
+        "displayName": "Edit File",
+        "description": "Make edits to a file in the workspace",
+        "tags": [
+          "autonomy",
+          "file-system"
+        ],
+        "modelDescription": "Edit a file by replacing specific text. Always read the file first to understand its current state.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The relative path to the file from the workspace root"
+            },
+            "oldText": {
+              "type": "string",
+              "description": "The exact text to replace (must match exactly)"
+            },
+            "newText": {
+              "type": "string",
+              "description": "The new text to insert"
+            }
+          },
+          "required": [
+            "path",
+            "oldText",
+            "newText"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_createFile",
+        "displayName": "Create File",
+        "description": "Create a new file in the workspace",
+        "tags": [
+          "autonomy",
+          "file-system"
+        ],
+        "modelDescription": "Create a new file with the specified content. Use this to add new files to the project.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The relative path for the new file from the workspace root"
+            },
+            "content": {
+              "type": "string",
+              "description": "The content to write to the file"
+            }
+          },
+          "required": [
+            "path",
+            "content"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_glob",
+        "displayName": "Find Files",
+        "description": "Find files matching a glob pattern",
+        "tags": [
+          "autonomy",
+          "file-system"
+        ],
+        "modelDescription": "Search for files in the workspace using glob patterns like **/*.ts or src/**/*.js",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "description": "The glob pattern to match files"
+            },
+            "maxResults": {
+              "type": "number",
+              "description": "Maximum number of results to return (default: 100)"
+            }
+          },
+          "required": [
+            "pattern"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_grep",
+        "displayName": "Search Text",
+        "description": "Search for text or patterns across files",
+        "tags": [
+          "autonomy",
+          "search"
+        ],
+        "modelDescription": "Search for text or regex patterns across files in the workspace. Use this to find code references.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The text or regex pattern to search for"
+            },
+            "isRegex": {
+              "type": "boolean",
+              "description": "Whether the query is a regular expression"
+            },
+            "include": {
+              "type": "string",
+              "description": "Glob pattern for files to include (e.g., **/*.ts)"
+            },
+            "maxResults": {
+              "type": "number",
+              "description": "Maximum number of results to return (default: 50)"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_bash",
+        "displayName": "Run Command",
+        "description": "Execute a shell command in the terminal",
+        "tags": [
+          "autonomy",
+          "terminal"
+        ],
+        "modelDescription": "Run a shell command in the integrated terminal. Use this for running tests, builds, git commands, etc. DANGEROUS: User confirmation required.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "The shell command to execute"
+            },
+            "cwd": {
+              "type": "string",
+              "description": "Working directory for the command (relative to workspace root)"
+            }
+          },
+          "required": [
+            "command"
+          ]
+        }
+      },
+      {
+        "name": "autonomy_diagnostics",
+        "displayName": "Get Diagnostics",
+        "description": "Get errors and warnings from the language services",
+        "tags": [
+          "autonomy",
+          "diagnostics"
+        ],
+        "modelDescription": "Get all errors, warnings, and hints from VS Code's language services. Use this to check for issues after making changes.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Optional file path to get diagnostics for. If not specified, returns all diagnostics."
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "info",
+                "hint"
+              ],
+              "description": "Filter by severity level"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "autonomy_listDir",
+        "displayName": "List Directory",
+        "description": "List the contents of a directory",
+        "tags": [
+          "autonomy",
+          "file-system"
+        ],
+        "modelDescription": "List files and folders in a directory. Use this to explore the project structure.",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The relative path to the directory (use '.' for workspace root)"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Copilot Autonomy",
+      "properties": {
+        "copilotAutonomy.permissionMode": {
+          "type": "string",
+          "enum": [
+            "default",
+            "acceptEdits",
+            "bypassPermissions"
+          ],
+          "default": "default",
+          "description": "Permission mode for tool execution",
+          "enumDescriptions": [
+            "Ask for confirmation on every tool use",
+            "Auto-approve file edits, ask for terminal commands",
+            "Run all tools without confirmation (use with caution)"
+          ]
+        },
+        "copilotAutonomy.maxTurns": {
+          "type": "number",
+          "default": 25,
+          "description": "Maximum number of turns (tool calls) per session"
+        },
+        "copilotAutonomy.blockedCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "rm -rf",
+            "sudo",
+            "chmod 777",
+            "> /dev",
+            "mkfs",
+            "dd if="
+          ],
+          "description": "List of blocked shell command patterns"
+        },
+        "copilotAutonomy.showReasoningSteps": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the agent's reasoning steps in the chat"
+        },
+        "copilotAutonomy.enableTelemetry": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable anonymous usage telemetry"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "copilotAutonomy.startSession",
+        "title": "Start Autonomy Session",
+        "category": "Copilot Autonomy"
+      },
+      {
+        "command": "copilotAutonomy.stopSession",
+        "title": "Stop Current Session",
+        "category": "Copilot Autonomy"
+      },
+      {
+        "command": "copilotAutonomy.viewActionLog",
+        "title": "View Action Log",
+        "category": "Copilot Autonomy"
+      },
+      {
+        "command": "copilotAutonomy.clearActionLog",
+        "title": "Clear Action Log",
+        "category": "Copilot Autonomy"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.96.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.2.2",
+    "eslint": "^8.54.0",
+    "mocha": "^11.7.5",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "glob": "^10.3.10"
+  }
+}

@@ -1,0 +1,39 @@
+# Source files (compiled output is in /out)
+src/**
+**/*.ts
+!out/**/*.js
+
+# Development files
+.vscode/**
+.github/**
+.git/**
+.gitignore
+
+# Build and config files
+tsconfig.json
+.eslintrc*
+.prettierrc*
+
+# Documentation (not needed in extension)
+prd.md
+prd-grok.md
+CONTRIBUTING.md
+
+# Test files
+**/test/**
+**/*.test.js
+
+# Package management
+node_modules/**
+package-lock.json
+.npm/**
+
+# MCP server (optional separate package)
+mcp-server/**
+
+# Build artifacts
+*.vsix
+
+# OS files
+.DS_Store
+Thumbs.db
