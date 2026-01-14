@@ -56,6 +56,10 @@
           {
             "name": "explain",
             "description": "Explain how code works"
+          },
+          {
+            "name": "exit",
+            "description": "Exit and end the current autonomous session"
           }
         ],
         "disambiguation": [

@@ -93,6 +93,10 @@ Your task is to explain how the code works.
 3. Explain the logic flow step by step
 4. Highlight important patterns or techniques used
 5. Answer any follow-up questions`
+    },
+    exit: {
+        description: 'Exit the current session',
+        systemPromptAddition: ''
     }
 };
 
@@ -136,6 +140,30 @@ export class AutonomyParticipant {
         stream: vscode.ChatResponseStream,
         token: vscode.CancellationToken
     ): Promise<vscode.ChatResult> {
+        // Handle exit command immediately
+        if (request.command === 'exit') {
+            stream.markdown('👋 **Session ended.** Goodbye!');
+            
+            // Log session exit
+            this.actionLogger.log({
+                type: 'session_end',
+                sessionId: this.currentSessionId || 'none',
+                turnCount: this.turnCount,
+                status: 'exited_by_user'
+            });
+
+            // Reset session state
+            this.currentSessionId = undefined;
+            this.turnCount = 0;
+
+            return {
+                metadata: {
+                    command: 'exit',
+                    status: 'exited'
+                }
+            };
+        }
+
         // Start new session
         this.currentSessionId = Date.now().toString();
         this.turnCount = 0;
