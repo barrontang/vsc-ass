@@ -94,6 +94,16 @@ Your task is to explain how the code works.
 4. Highlight important patterns or techniques used
 5. Answer any follow-up questions`
     },
+    record: {
+        description: 'Record the current chat conversation to record.md',
+        systemPromptAddition: `
+## Task: Recording Mode
+Your task is to save the current conversation to record.md.
+1. Capture all conversation history
+2. Format it nicely with timestamps
+3. Save to record.md in the workspace root
+Do NOT use any tools - this is handled automatically.`
+    },
     exit: {
         description: 'Exit the current session',
         systemPromptAddition: ''
@@ -156,12 +166,22 @@ export class AutonomyParticipant {
             this.currentSessionId = undefined;
             this.turnCount = 0;
 
+            // Start a new chat session to clear the @autonomy mention
+            setTimeout(() => {
+                vscode.commands.executeCommand('workbench.action.chat.newChat');
+            }, 500);
+
             return {
                 metadata: {
                     command: 'exit',
                     status: 'exited'
                 }
             };
+        }
+
+        // Handle record command
+        if (request.command === 'record') {
+            return await this.handleRecordCommand(request, context, stream);
         }
 
         // Start new session
@@ -451,6 +471,117 @@ export class AutonomyParticipant {
             });
             this.currentSessionId = undefined;
             this.turnCount = 0;
+        }
+    }
+
+    private async handleRecordCommand(
+        request: vscode.ChatRequest,
+        context: vscode.ChatContext,
+        stream: vscode.ChatResponseStream
+    ): Promise<vscode.ChatResult> {
+        try {
+            stream.progress('Recording conversation...');
+
+            // Build the conversation record
+            let record = `# Chat Conversation Record\n\n`;
+            record += `**Date:** ${new Date().toLocaleString()}\n\n`;
+            record += `---\n\n`;
+
+            // Add conversation history
+            for (const turn of context.history) {
+                if (turn instanceof vscode.ChatRequestTurn) {
+                    const participant = turn.participant || 'autonomy';
+                    const command = turn.command ? `/${turn.command}` : '';
+                    record += `## 👤 User\n\n`;
+                    record += `**Command:** @${participant} ${command}\n\n`;
+                    record += `${turn.prompt}\n\n`;
+                } else if (turn instanceof vscode.ChatResponseTurn) {
+                    record += `## 🤖 Assistant\n\n`;
+                    
+                    // Extract all markdown content from the response
+                    for (const part of turn.response) {
+                        if (part instanceof vscode.ChatResponseMarkdownPart) {
+                            record += `${part.value.value}\n\n`;
+                        } else if (part instanceof vscode.ChatResponseFileTreePart) {
+                            record += `[File Tree]\n\n`;
+                        } else if (part instanceof vscode.ChatResponseAnchorPart) {
+                            const linkText = part.title || (part.value instanceof vscode.Uri ? part.value.toString() : String(part.value));
+                            record += `[Link: ${linkText}]\n\n`;
+                        } else if (part instanceof vscode.ChatResponseCommandButtonPart) {
+                            record += `[Command: ${part.value.title}]\n\n`;
+                        }
+                    }
+                }
+                
+                record += `---\n\n`;
+            }
+
+            // Add current request
+            const command = request.command ? `/${request.command}` : '';
+            record += `## 👤 User\n\n`;
+            record += `**Command:** @autonomy ${command}\n\n`;
+            record += `${request.prompt}\n\n`;
+            record += `---\n\n`;
+
+            // Get workspace folder
+            const workspaceFolders = vscode.workspace.workspaceFolders;
+            if (!workspaceFolders || workspaceFolders.length === 0) {
+                stream.markdown('❌ **Error:** No workspace folder open. Please open a workspace first.');
+                return {
+                    metadata: {
+                        command: 'record',
+                        status: 'failed',
+                        error: 'no_workspace'
+                    }
+                };
+            }
+
+            // Write to record.md in the workspace root
+            const recordPath = vscode.Uri.joinPath(workspaceFolders[0].uri, 'record.md');
+            const encoder = new TextEncoder();
+            await vscode.workspace.fs.writeFile(recordPath, encoder.encode(record));
+
+            // Open the file
+            const doc = await vscode.workspace.openTextDocument(recordPath);
+            await vscode.window.showTextDocument(doc, { preview: false });
+
+            stream.markdown(`✅ **Conversation recorded successfully!**\n\n`);
+            stream.markdown(`Saved to: \`record.md\`\n\n`);
+            stream.markdown(`The file has been opened for your review.`);
+
+            // Log the action
+            this.actionLogger.log({
+                type: 'record_conversation',
+                sessionId: this.currentSessionId
+            });
+
+            return {
+                metadata: {
+                    command: 'record',
+                    status: 'success',
+                    path: recordPath.fsPath
+                }
+            };
+
+        } catch (error) {
+            stream.markdown(`❌ **Error recording conversation:** ${error}`);
+            
+            this.actionLogger.log({
+                type: 'record_error',
+                sessionId: this.currentSessionId,
+                error: String(error)
+            });
+
+            return {
+                metadata: {
+                    command: 'record',
+                    status: 'failed',
+                    error: String(error)
+                },
+                errorDetails: {
+                    message: String(error)
+                }
+            };
         }
     }
 }

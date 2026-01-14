@@ -88,6 +88,7 @@
         ],
         "modelDescription": "Read the full or partial contents of a file. Use this to understand code before making changes.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyReadFile",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -119,6 +120,7 @@
         ],
         "modelDescription": "Edit a file by replacing specific text. Always read the file first to understand its current state.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyEditFile",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -152,6 +154,7 @@
         ],
         "modelDescription": "Create a new file with the specified content. Use this to add new files to the project.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyCreateFile",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -180,6 +183,7 @@
         ],
         "modelDescription": "Search for files in the workspace using glob patterns like **/*.ts or src/**/*.js",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyGlob",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -207,6 +211,7 @@
         ],
         "modelDescription": "Search for text or regex patterns across files in the workspace. Use this to find code references.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyGrep",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -242,6 +247,7 @@
         ],
         "modelDescription": "Run a shell command in the integrated terminal. Use this for running tests, builds, git commands, etc. DANGEROUS: User confirmation required.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyBash",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -269,6 +275,7 @@
         ],
         "modelDescription": "Get all errors, warnings, and hints from VS Code's language services. Use this to check for issues after making changes.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyDiagnostics",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -300,6 +307,7 @@
         ],
         "modelDescription": "List files and folders in a directory. Use this to explore the project structure.",
         "canBeReferencedInPrompt": true,
+        "toolReferenceName": "autonomyListDir",
         "inputSchema": {
           "type": "object",
           "properties": {

@@ -68,6 +68,7 @@ The agent follows a systematic workflow:
 - `/test` - Write and run tests
 - `/refactor` - Refactor code for better quality
 - `/explain` - Explain how code works
+- `/record` - Save the current conversation to `record.md`
 
 ## Installation
 
